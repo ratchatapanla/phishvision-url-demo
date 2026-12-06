@@ -1,0 +1,12 @@
+__pycache__/
+.venv/
+dataset.zip
+results/
+verification/
+smoke/
+output/
+demo.html
+demo.py
+demo_samples.json
+Start-Demo.cmd
+Start-PhishVision.cmd
