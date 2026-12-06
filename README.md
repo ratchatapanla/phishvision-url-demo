@@ -9,18 +9,18 @@
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn url_demo:app --host 127.0.0.1 --port 8766
+.\Start` phishvision.cmd
 ```
 
-เปิด [http://127.0.0.1:8766](http://127.0.0.1:8766) แล้ววาง URL หรือชื่อโดเมนเพื่อทำนาย หน้าเว็บแสดงผลจากโมเดลที่อยู่ใน `url_demo_results/mlp.pt`
+เปิด [http://127.0.0.1:8766](http://127.0.0.1:8766) แล้ววาง URL หรือชื่อโดเมนเพื่อทำนาย หน้าเว็บแสดงผลจากโมเดลที่อยู่ใน `url_demo_results_normalized/mlp.pt`
 
 ## ผลบนชุดทดสอบ
 
 | จำนวน URL | Accuracy | Recall ฟิชชิง |
 | ---: | ---: | ---: |
-| 9,000 | 98.80% | 98.40% |
+| 9,000 | 93.66% | 90.69% |
 
-โมเดลเลือกค่า Adam ที่ learning rate 0.001 และ checkpoint ที่ epoch 17 จากชุด Validation ก่อนประเมินชุด Test ดูผลเต็มใน [mlp_metrics.json](url_demo_results/mlp_metrics.json) และประวัติการฝึกใน [mlp_history.csv](url_demo_results/mlp_history.csv)
+โมเดลเลือกค่า RMSprop ที่ learning rate 0.001 และ checkpoint ที่ epoch 15 จากชุด Validation ก่อนประเมินชุด Test ดูผลเต็มใน [mlp_metrics.json](url_demo_results_normalized/mlp_metrics.json) และประวัติการฝึกใน [mlp_history.csv](url_demo_results_normalized/mlp_history.csv)
 
 ## ฝึกซ้ำ
 
@@ -31,3 +31,20 @@ python -m venv .venv
 ```
 
 ผลบนชุด Test นี้มาจากการแบ่งข้อมูลตามกลุ่มโดเมน คะแนนของ URL ที่ป้อนเองใช้คัดกรองเบื้องต้น ส่วนการประเมินกับข้อมูลใหม่ต้องมีป้ายกำกับจริง
+
+## การทดลองข้ามชุดข้อมูล
+
+รุ่นทดลองใช้ Zenodo ร่วมกับ ISCX-URL2016 และประเมินเพิ่มบน PhiUSIIL กับ PhishStorm
+ดู [ตารางเปรียบเทียบ](url_demo_results_cross_source/comparison.csv) รุ่นที่เปิดด้วยไฟล์ CMD คือรุ่น Accuracy 93.66%
+
+เพื่อทดลองซ้ำ ให้สร้างโฟลเดอร์ `validation_data` และวางไฟล์จากแหล่งต่อไปนี้
+
+| ชื่อไฟล์ในเครื่อง | แหล่งข้อมูล |
+| --- | --- |
+| `benign.csv` และ `phishing.csv` | [ISCX-URL2016](https://www.unb.ca/cic/datasets/url-2016.html) ใช้สำเนา [Benign_list_big_final.csv และ phishing_dataset.csv](https://github.com/fcdalgic/GramBeddings/tree/main/data/ISCXURL2016) ตามลำดับ |
+| `phiusiil.zip` | [PhiUSIIL จาก UCI](https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset) |
+| `storm-train.csv` และ `storm-test.csv` | [PhishStorm สำเนาจาก GramBeddings](https://github.com/fcdalgic/GramBeddings/tree/main/data/PhishStorm) ใช้ไฟล์ train.csv และ test.csv ตามลำดับ |
+
+```powershell
+.\.venv\Scripts\python.exe evaluate_cross_source.py
+```

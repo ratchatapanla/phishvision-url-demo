@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent
 
 
 def main():
-    output = ROOT / "url_demo_results"
+    output = ROOT / "url_demo_results_normalized"
     output.mkdir(exist_ok=True)
     with ZipFile(ROOT / "dataset.zip") as archive:
         frames, _, _ = load_data(archive)

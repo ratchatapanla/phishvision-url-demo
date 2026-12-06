@@ -7,7 +7,8 @@ if not errorlevel 1 (
     start "" "%DEMO_URL%"
     exit /b 0
 )
-set "PYTHON=%~dp0..\.venv-cuda\Scripts\python.exe"
+set "PYTHON=%~dp0.venv\Scripts\python.exe"
+if not exist "%PYTHON%" set "PYTHON=%~dp0..\.venv-cuda\Scripts\python.exe"
 if not exist "%PYTHON%" (
     echo Python environment not found: %PYTHON%
     pause
