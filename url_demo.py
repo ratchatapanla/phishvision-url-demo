@@ -11,7 +11,7 @@ from train import Detector
 from url_features import FEATURES, url_features
 
 ROOT = Path(__file__).resolve().parent
-RESULTS = ROOT / "url_demo_results_normalized"
+RESULTS = ROOT / "url_demo_results_balanced"
 
 
 @asynccontextmanager

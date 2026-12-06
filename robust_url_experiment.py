@@ -107,6 +107,24 @@ def compare(frame, scores, threshold):
     return pd.DataFrame(result)
 
 
+def write_demo_metrics(comparison, counts):
+    row = comparison.loc[
+        comparison.source.eq("Zenodo") & comparison.model.eq("balanced")
+        & comparison.operating_point.eq("deployed_or_selected")
+    ].iloc[0]
+    positives = counts.loc[
+        counts.source.eq("Zenodo") & counts.split.eq("test") & counts.label.eq(1), "urls"
+    ].sum()
+    tp = int(positives - row.fn)
+    metrics = {
+        "accuracy": float(row.accuracy),
+        "recall": float(row.recall),
+        "f1": 2 * tp / (2 * tp + int(row.fp + row.fn)),
+        "split_counts": {"test": int(row.urls)},
+    }
+    (OUTPUT / "mlp_metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+
+
 def run_training(train_rows, validation):
     # Keep the raw features for both training and evaluation; fit scaling on Train only.
     _, stats = fit_features(train_rows, list(FEATURES))
@@ -189,6 +207,7 @@ def main():
             records.append(row.assign(model=name, operating_point=mode, threshold=point))
     comparison = pd.concat(records, ignore_index=True)
     comparison.to_csv(OUTPUT / "comparison.csv", index=False)
+    write_demo_metrics(comparison, counts)
     summary = {"target_macro_validation_recall": TARGET_RECALL,
                "train_urls": len(training), "validation_urls": len(validation),
                "test_urls": len(test), "selected_epoch": candidate["epoch"],

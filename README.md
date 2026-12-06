@@ -9,20 +9,20 @@
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\Start` phishvision.cmd
+& ".\Start phishvision.cmd"
 ```
 
-เปิด [http://127.0.0.1:8766](http://127.0.0.1:8766) แล้ววาง URL หรือชื่อโดเมนเพื่อทำนาย หน้าเว็บแสดงผลจากโมเดลที่อยู่ใน `url_demo_results_normalized/mlp.pt`
+เปิด [http://127.0.0.1:8766](http://127.0.0.1:8766) แล้ววาง URL หรือชื่อโดเมนเพื่อทำนาย หน้าเว็บใช้โมเดลถ่วงสมดุลที่อยู่ใน `url_demo_results_balanced/mlp.pt` ปิดหน้าต่าง CMD ที่รันเซิร์ฟเวอร์หรือกด Ctrl+C เพื่อหยุดเดโม
 
 ## ผลบนชุดทดสอบ
 
-| จำนวน URL | Accuracy | Recall ฟิชชิง |
-| ---: | ---: | ---: |
-| 9,000 | 93.66% | 90.69% |
+| จำนวน URL | Accuracy | Recall ฟิชชิง | F1 ฟิชชิง |
+| ---: | ---: | ---: | ---: |
+| 9,000 | 88.61% | 82.89% | 88.47% |
 
-โมเดลเลือกค่า RMSprop ที่ learning rate 0.001 และ checkpoint ที่ epoch 15 จากชุด Validation ก่อนประเมินชุด Test ดูผลเต็มใน [mlp_metrics.json](url_demo_results_normalized/mlp_metrics.json) และประวัติการฝึกใน [mlp_history.csv](url_demo_results_normalized/mlp_history.csv)
+เดโมใช้ MLP ถ่วงสมดุลที่เลือก checkpoint epoch 17 จาก Validation ด้วยเป้า Recall เฉลี่ย 90% และใช้ threshold 0.5534 ชุด Test หลักมี 9,000 URL ดู [ตัวเลขหน้าเดโม](url_demo_results_balanced/mlp_metrics.json) และ [ผลของรุ่นเดิม](url_demo_results_normalized/mlp_metrics.json) สำหรับเทียบ
 
-## ฝึกซ้ำ
+## ฝึกโมเดล URL รุ่นเดิมซ้ำ
 
 ดาวน์โหลด [Phishing and Legitimate Websites Dataset รุ่น 1.0](https://doi.org/10.5281/zenodo.21379702) จาก Zenodo แล้ววางไฟล์ ZIP ไว้ที่โฟลเดอร์รีโปด้วยชื่อ `dataset.zip` จากนั้นรัน
 
@@ -35,7 +35,7 @@ python -m venv .venv
 ## การทดลองข้ามชุดข้อมูล
 
 รุ่นทดลองใช้ Zenodo ร่วมกับ ISCX-URL2016 และประเมินเพิ่มบน PhiUSIIL กับ PhishStorm
-ดู [ตารางเปรียบเทียบ](url_demo_results_cross_source/comparison.csv) รุ่นที่เปิดด้วยไฟล์ CMD คือรุ่น Accuracy 93.66%
+ดู [ตารางเปรียบเทียบการทดลองรอบก่อน](url_demo_results_cross_source/comparison.csv)
 
 เพื่อทดลองซ้ำ ให้สร้างโฟลเดอร์ `validation_data` และวางไฟล์จากแหล่งต่อไปนี้
 
@@ -57,7 +57,7 @@ PhiUSIIL เป็นชุดทดสอบภายนอก โดยตั�
 
 อัตราเตือนผิดในกลุ่มเว็บปกติที่มี path หรือ query ลดเป็น 18.22% บน ISCX
 และ 39.07% บน PhishStorm แต่ Recall บน Zenodo ลดจาก 90.69% เป็น 82.89%
-เดโมจึงยังใช้โมเดลเดิมที่ Accuracy 93.66%
+เดโมฉบับส่งงานใช้รุ่นถ่วงสมดุลเพื่อสาธิตผลการลดการแจ้งเตือนผิดข้ามแหล่งข้อมูล
 
 - [ตารางเปรียบเทียบและเกณฑ์ตัดสิน](url_demo_results_balanced/comparison.csv)
 - [จำนวนตัวอย่างแยกตามแหล่งและ split](url_demo_results_balanced/split_counts.csv)
