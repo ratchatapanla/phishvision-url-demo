@@ -1,0 +1,10 @@
+{
+  "target_macro_validation_recall": 0.9,
+  "train_urls": 116585,
+  "validation_urls": 24983,
+  "test_urls": 213317,
+  "selected_epoch": 17,
+  "external_holdout": [
+    "PhiUSIIL"
+  ]
+}

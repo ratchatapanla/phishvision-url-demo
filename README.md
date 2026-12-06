@@ -48,3 +48,29 @@ python -m venv .venv
 ```powershell
 .\.venv\Scripts\python.exe evaluate_cross_source.py
 ```
+
+## การทดลองถ่วงสมดุลจากหลายแหล่ง
+
+รุ่นทดลองฝึกจาก Zenodo, ISCX และ PhishStorm รวม 116,585 URL
+โดยถ่วงสมดุลตามแหล่งข้อมูล คลาส และการมี path หรือ query
+PhiUSIIL เป็นชุดทดสอบภายนอก โดยตัดกลุ่มโดเมนที่ซ้ำกับข้อมูลฝึกออก
+
+อัตราเตือนผิดในกลุ่มเว็บปกติที่มี path หรือ query ลดเป็น 18.22% บน ISCX
+และ 39.07% บน PhishStorm แต่ Recall บน Zenodo ลดจาก 90.69% เป็น 82.89%
+เดโมจึงยังใช้โมเดลเดิมที่ Accuracy 93.66%
+
+- [ตารางเปรียบเทียบและเกณฑ์ตัดสิน](url_demo_results_balanced/comparison.csv)
+- [จำนวนตัวอย่างแยกตามแหล่งและ split](url_demo_results_balanced/split_counts.csv)
+- [ผล Validation ราย epoch](url_demo_results_balanced/validation_history.csv)
+
+รันจากข้อมูลต้นฉบับที่จัดวางตามหัวข้อก่อนหน้า
+
+```powershell
+.\.venv\Scripts\python.exe robust_url_experiment.py
+```
+
+หรือใช้ไฟล์คุณลักษณะและ split ที่อยู่ใน ZIP สำหรับส่งงาน
+
+```powershell
+.\.venv\Scripts\python.exe robust_url_experiment.py --splits prepared/balanced_splits.csv.gz
+```
