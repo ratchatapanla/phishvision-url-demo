@@ -9,10 +9,10 @@ from PIL import Image
 import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
-from torchvision import transforms, models
 from sklearn.metrics import (accuracy_score, classification_report, confusion_matrix,
                              f1_score, precision_score, recall_score, roc_auc_score)
 
+from models import Detector, screenshot_transform
 from prepare import load_data
 
 ROOT = Path(__file__).resolve().parent
@@ -25,12 +25,7 @@ class Samples(Dataset):
         self.labels = frame.label.to_numpy(dtype=np.float32)
         self.images = frame.image.tolist() if "image" in frame else None
         self.archive = archive
-        self.transform = transforms.Compose([
-            transforms.Resize((224, 224)),
-            transforms.ColorJitter(brightness=.15, contrast=.15) if train else nn.Identity(),
-            transforms.ToTensor(),
-            transforms.Normalize([.485, .456, .406], [.229, .224, .225]),
-        ])
+        self.transform = screenshot_transform(train)
 
     def __len__(self):
         return len(self.labels)
@@ -41,40 +36,6 @@ class Samples(Dataset):
             with self.archive.open(self.images[index]) as stream, Image.open(stream) as source:
                 image = self.transform(source.convert("RGB"))
         return image, self.features[index], self.labels[index]
-
-
-class Detector(nn.Module):
-    def __init__(self, kind, width):
-        super().__init__()
-        self.vision = None
-        self.url = None
-        channels = 0
-        if kind == "resnet18":
-            self.vision = models.resnet18(weights=None)
-            self.vision.fc = nn.Identity()
-            channels += 512
-        elif kind == "cnn":
-            layers = []
-            previous = 3
-            for size in (32, 64, 128, 192):
-                layers.extend((nn.Conv2d(previous, size, 3, padding=1, bias=False),
-                               nn.BatchNorm2d(size), nn.ReLU(), nn.MaxPool2d(2)))
-                previous = size
-            self.vision = nn.Sequential(*layers, nn.AdaptiveAvgPool2d(1), nn.Flatten())
-            channels += previous
-        if kind == "mlp":
-            self.url = nn.Sequential(nn.Linear(width, 128), nn.LayerNorm(128), nn.ReLU(),
-                                     nn.Dropout(.3), nn.Linear(128, 64), nn.ReLU())
-            channels += 64
-        self.head = nn.Sequential(nn.Dropout(.3), nn.Linear(channels, 1))
-
-    def forward(self, image, features):
-        parts = []
-        if self.vision is not None:
-            parts.append(self.vision(image))
-        if self.url is not None:
-            parts.append(self.url(features))
-        return self.head(torch.cat(parts, dim=1)).flatten()
 
 
 def evaluate(model, loader, loss_function, optimizer=None):

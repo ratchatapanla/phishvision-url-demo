@@ -1,6 +1,6 @@
 # PhishVision AI URL Demo
 
-เดโม FastAPI สำหรับคัดกรองฟิชชิงจากข้อความ URL ด้วยโมเดล MLP ระบบคำนวณคุณลักษณะ 15 ค่าจาก URL และไม่เปิดเว็บไซต์ปลายทาง
+เดโม FastAPI สำหรับคัดกรองเว็บไซต์ฟิชชิงจากข้อความ URL ด้วย MLP หรือจากภาพหน้าจอด้วย ResNet18 ทั้งสองโหมดให้ผลทำนายแยกกัน และระบบไม่เปิดเว็บไซต์ปลายทาง
 
 ## เปิดเดโม
 
@@ -12,15 +12,32 @@ python -m venv .venv
 & ".\Start phishvision.cmd"
 ```
 
-เปิด [http://127.0.0.1:8766](http://127.0.0.1:8766) แล้ววาง URL หรือชื่อโดเมนเพื่อทำนาย หน้าเว็บใช้โมเดลถ่วงสมดุลที่อยู่ใน `url_demo_results_balanced/mlp.pt` ปิดหน้าต่าง CMD ที่รันเซิร์ฟเวอร์หรือกด Ctrl+C เพื่อหยุดเดโม
+เปิด [http://127.0.0.1:8766](http://127.0.0.1:8766) แล้วเลือก **วิเคราะห์ URL** หรือ **วิเคราะห์ภาพหน้าจอ** โหมดภาพรองรับ PNG, JPEG และ WebP ขนาดไม่เกิน 8 MB เปิดเดโมด้วย checkpoint ที่อยู่ในรีโปได้โดยตรง ปิดหน้าต่าง CMD ที่รันเซิร์ฟเวอร์หรือกด Ctrl+C เพื่อหยุดเดโม
+
+## โครงสร้างโค้ด
+
+| ไฟล์หรือโฟลเดอร์ | หน้าที่ |
+| --- | --- |
+| `Start phishvision.cmd` | เปิดเซิร์ฟเวอร์เดโมบน Windows |
+| `url_demo.py` | ตั้งค่า FastAPI รับข้อมูลและคืนผลผ่าน API |
+| `web/` | หน้าเดโม HTML, CSS และ JavaScript |
+| `inference.py` | โหลด checkpoint และทำนายจาก URL หรือภาพ |
+| `models.py` | สถาปัตยกรรม MLP, CNN, ResNet18 และการเตรียมภาพที่ใช้ร่วมกัน |
+| `url_features.py` | คำนวณคุณลักษณะ 15 ค่าจากข้อความ URL |
+| `prepare.py` และ `train.py` | เตรียมข้อมูล แบ่งตามกลุ่มโดเมน และฝึกโมเดลในรายงาน |
+| `train_url_demo.py` | ฝึก MLP ที่ใช้ข้อความ URL รุ่นอ้างอิง |
+| `evaluate_cross_source.py` และ `robust_url_experiment.py` | ทดลองและประเมินโมเดล URL ข้ามชุดข้อมูล |
 
 ## ผลบนชุดทดสอบ
 
-| จำนวน URL | Accuracy | Recall ฟิชชิง | F1 ฟิชชิง |
-| ---: | ---: | ---: | ---: |
-| 9,000 | 88.61% | 82.89% | 88.47% |
+| โหมด | จำนวนตัวอย่าง | Accuracy | Recall ฟิชชิง | F1 ฟิชชิง |
+| --- | ---: | ---: | ---: | ---: |
+| URL ด้วย MLP | 9,000 URL | 88.61% | 82.89% | 88.47% |
+| ภาพหน้าจอด้วย ResNet18 | 820 ภาพ | 84.15% | 68.18% | 40.91% |
 
 เดโมใช้ MLP ถ่วงสมดุลที่เลือก checkpoint epoch 17 จาก Validation ด้วยเป้า Recall เฉลี่ย 90% และใช้ threshold 0.5534 ชุด Test หลักมี 9,000 URL ดู [ตัวเลขหน้าเดโม](url_demo_results_balanced/mlp_metrics.json) และ [ผลของรุ่นเดิม](url_demo_results_normalized/mlp_metrics.json) สำหรับเทียบ
+
+โหมดภาพใช้ [checkpoint ResNet18](results/resnet18.pt) และ [ผล Test 820 ภาพ](results/resnet18_metrics.json) ส่วนโมเดล URL ใช้ [checkpoint MLP](url_demo_results_balanced/mlp.pt) ทั้งสองโมเดลใช้ชุดทดสอบต่างกัน
 
 ## ฝึกโมเดล URL รุ่นเดิมซ้ำ
 

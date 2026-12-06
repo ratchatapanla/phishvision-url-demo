@@ -1,36 +1,36 @@
+"""FastAPI routes for URL and screenshot classification."""
+
 from contextlib import asynccontextmanager
-import json
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-import torch
+from starlette.concurrency import run_in_threadpool
 
-from train import Detector
-from url_features import FEATURES, url_features
+from inference import ImageTooLarge, ScreenshotClassifier, UrlClassifier
 
 ROOT = Path(__file__).resolve().parent
-RESULTS = ROOT / "url_demo_results_balanced"
+WEB = ROOT / "web"
+URL_RESULTS = ROOT / "url_demo_results_balanced"
+IMAGE_RESULTS = ROOT / "results"
+MAX_UPLOAD_BYTES = 8 * 1024 * 1024
+MAX_URL_LENGTH = 4096
+METRIC_FIELDS = ("accuracy", "recall", "f1", "split_counts")
 
 
 @asynccontextmanager
 async def lifespan(app):
-    checkpoint = torch.load(RESULTS / "mlp.pt", map_location="cpu", weights_only=True)
-    stats = checkpoint["preprocessing"]
-    if tuple(stats["columns"]) != FEATURES:
-        raise RuntimeError("URL model feature order does not match the extractor")
-    model = Detector(checkpoint["model"], checkpoint["width"])
-    model.load_state_dict(checkpoint["state_dict"])
-    app.state.model = model.eval()
-    app.state.threshold = checkpoint["threshold"]
-    app.state.mean = torch.tensor([stats["mean"][key] for key in FEATURES])
-    app.state.scale = torch.tensor([stats["scale"][key] for key in FEATURES])
-    app.state.metrics = json.loads((RESULTS / "mlp_metrics.json").read_text(encoding="utf-8"))
+    app.state.url = UrlClassifier(URL_RESULTS)
+    app.state.screenshot = None
+    if all((IMAGE_RESULTS / name).is_file() for name in ("resnet18.pt", "resnet18_metrics.json")):
+        app.state.screenshot = ScreenshotClassifier(IMAGE_RESULTS)
     yield
 
 
 app = FastAPI(title="PhishVision AI URL Demo", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=WEB), name="static")
 
 
 class UrlInput(BaseModel):
@@ -39,31 +39,48 @@ class UrlInput(BaseModel):
 
 @app.get("/", include_in_schema=False)
 def home():
-    return FileResponse(ROOT / "url_demo.html", media_type="text/html")
+    return FileResponse(WEB / "index.html", media_type="text/html")
+
+
+def screenshot_model(request: Request):
+    model = request.app.state.screenshot
+    if model is None:
+        raise HTTPException(503, "ยังไม่พบไฟล์โมเดลภาพในเครื่อง")
+    return model
 
 
 @app.get("/api/metrics")
 def model_metrics(request: Request):
-    metrics = request.app.state.metrics
-    return {key: metrics[key] for key in ("accuracy", "recall", "f1", "split_counts")}
+    return {key: request.app.state.url.metrics[key] for key in METRIC_FIELDS}
+
+
+@app.get("/api/screenshot/metrics")
+def screenshot_metrics(request: Request):
+    model = screenshot_model(request)
+    return {key: model.metrics[key] for key in METRIC_FIELDS}
 
 
 @app.post("/api/predict")
 def predict(payload: UrlInput, request: Request):
-    if len(payload.url) > 4096:
+    if len(payload.url) > MAX_URL_LENGTH:
         raise HTTPException(422, "URL ต้องมีความยาวไม่เกิน 4,096 ตัวอักษร")
     try:
-        values = url_features(payload.url)
+        return request.app.state.url.classify(payload.url)
     except ValueError:
         raise HTTPException(422, "กรุณาใส่ URL แบบ HTTP หรือ HTTPS ที่ถูกต้อง") from None
-    state = request.app.state
-    features = (torch.tensor([values], dtype=torch.float32) - state.mean) / state.scale
-    with torch.inference_mode():
-        score = state.model(torch.empty(1, 0), features).sigmoid().item()
-    return {
-        "prediction": "Phishing" if score >= state.threshold else "Legitimate",
-        "phishing_score": score,
-        "url_length": values[0],
-        "path_segments": values[9],
-        "entropy": round(values[6], 2),
-    }
+
+
+@app.post("/api/screenshot")
+async def predict_screenshot(request: Request):
+    model = screenshot_model(request)
+    data = bytearray()
+    async for chunk in request.stream():
+        if len(data) + len(chunk) > MAX_UPLOAD_BYTES:
+            raise HTTPException(413, "ไฟล์ภาพต้องมีขนาดไม่เกิน 8 MB")
+        data.extend(chunk)
+    try:
+        return await run_in_threadpool(model.classify, data)
+    except ImageTooLarge as error:
+        raise HTTPException(413, str(error)) from None
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from None

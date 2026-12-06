@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhishVision AI | วิเคราะห์ URL</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<main>
+  <header class="brand">
+    <span class="mark" aria-hidden="true">P</span>
+    <div><h1>PhishVision AI</h1><p id="model-description">วิเคราะห์ URL ที่คุณป้อนด้วยโมเดล MLP</p></div>
+  </header>
+  <nav class="modes" aria-label="โหมดการวิเคราะห์">
+    <a href="/" id="url-mode">วิเคราะห์ URL</a>
+    <a href="/?mode=screenshot" id="screenshot-mode">วิเคราะห์ภาพหน้าจอ</a>
+  </nav>
+  <section class="summary" aria-label="ผลประเมินโมเดล">
+    <p class="eyeline" id="test-count">ผลประเมินโมเดลจากชุดทดสอบ</p>
+    <div class="metrics">
+      <div class="metric"><b id="accuracy">—</b><span>Accuracy</span></div>
+      <div class="metric"><b id="recall">—</b><span>Recall ฟิชชิง</span></div>
+      <div class="metric"><b id="f1">—</b><span>F1 ฟิชชิง</span></div>
+    </div>
+  </section>
+  <div class="workspace">
+    <section class="panel">
+      <h2 id="input-heading">วาง URL ที่ต้องการตรวจ</h2>
+      <form id="form">
+        <label for="url">URL หรือชื่อโดเมน</label>
+        <textarea id="url" rows="3" maxlength="4096" required spellcheck="false" autocomplete="off" placeholder="https://example.com"></textarea>
+        <button id="submit">วิเคราะห์ URL</button>
+      </form>
+      <form id="screenshot-form" hidden>
+        <label for="screenshot">ภาพหน้าจอเว็บไซต์</label>
+        <input id="screenshot" class="file-input" type="file" accept="image/png,image/jpeg,image/webp" required>
+        <p class="file-help">PNG, JPEG หรือ WebP ขนาดไม่เกิน 8 MB</p>
+        <img id="preview" class="preview" alt="ตัวอย่างภาพที่เลือก" hidden>
+        <button id="screenshot-submit" disabled>วิเคราะห์ภาพ</button>
+      </form>
+    </section>
+    <section class="panel" aria-live="polite">
+      <h2>ผลการคัดกรอง</h2>
+      <p id="status" class="empty">วาง URL แล้วกดวิเคราะห์</p>
+      <div id="result" class="output" hidden>
+        <h3 id="prediction"></h3>
+        <div class="score">
+          <div><span>คะแนนฟิชชิงจากโมเดล</span><strong id="score"></strong></div>
+          <meter id="risk" min="0" max="1" aria-label="คะแนนฟิชชิง"></meter>
+        </div>
+        <dl class="features" id="url-features">
+          <div><dt>ความยาวที่วิเคราะห์</dt><dd id="url_length"></dd></div>
+          <div><dt>ส่วนของ Path</dt><dd id="path_segments"></dd></div>
+          <div><dt>URL Entropy</dt><dd id="entropy"></dd></div>
+        </dl>
+        <p class="file-help" id="image-size" hidden></p>
+      </div>
+    </section>
+  </div>
+  <footer id="scope-note">ผลคัดกรองใช้เฉพาะข้อความ URL ระบบไม่เปิดเว็บไซต์และไม่ได้ตรวจเนื้อหาหน้าเว็บ</footer>
+</main>
+<script src="/static/demo.js" defer></script>
+</body>
+</html>

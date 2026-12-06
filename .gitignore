@@ -1,7 +1,9 @@
 __pycache__/
 .venv/
 dataset.zip
-results/
+results/*
+!results/resnet18.pt
+!results/resnet18_metrics.json
 verification/
 smoke/
 output/
@@ -11,3 +13,5 @@ demo_samples.json
 Start-Demo.cmd
 Start-PhishVision.cmd
 validation_data/
+domain_popularity_experiment/
+url_feature_experiment/
