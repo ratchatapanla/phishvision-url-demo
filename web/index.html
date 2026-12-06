@@ -10,14 +10,13 @@
 <main>
   <header class="brand">
     <span class="mark" aria-hidden="true">P</span>
-    <div><h1>PhishVision AI</h1><p id="model-description">วิเคราะห์ URL ที่คุณป้อนด้วยโมเดล MLP</p></div>
+    <h1>PhishVision AI</h1>
   </header>
   <nav class="modes" aria-label="โหมดการวิเคราะห์">
     <a href="/" id="url-mode">วิเคราะห์ URL</a>
     <a href="/?mode=screenshot" id="screenshot-mode">วิเคราะห์ภาพหน้าจอ</a>
   </nav>
-  <section class="summary" aria-label="ผลประเมินโมเดล">
-    <p class="eyeline" id="test-count">ผลประเมินโมเดลจากชุดทดสอบ</p>
+  <section class="summary" id="metrics-summary" aria-label="ผลประเมินโมเดล">
     <div class="metrics">
       <div class="metric"><b id="accuracy">—</b><span>Accuracy</span></div>
       <div class="metric"><b id="recall">—</b><span>Recall ฟิชชิง</span></div>
@@ -58,7 +57,6 @@
       </div>
     </section>
   </div>
-  <footer id="scope-note">ผลคัดกรองใช้เฉพาะข้อความ URL ระบบไม่เปิดเว็บไซต์และไม่ได้ตรวจเนื้อหาหน้าเว็บ</footer>
 </main>
 <script src="/static/demo.js" defer></script>
 </body>

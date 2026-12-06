@@ -39,18 +39,17 @@ if (imageMode) {
   byId('form').hidden = byId('url-features').hidden = true;
   byId('screenshot-form').hidden = byId('image-size').hidden = false;
   byId('input-heading').textContent = 'อัปโหลดภาพหน้าจอ';
-  byId('model-description').textContent = 'คัดกรองภาพหน้าจอเว็บไซต์ด้วย ResNet18';
-  byId('scope-note').textContent = 'คัดกรองจากภาพที่อัปโหลด ระบบไม่เปิดเว็บไซต์และไม่บันทึกภาพลงดิสก์';
   showStatus('เลือกภาพแล้วกดวิเคราะห์');
 }
 
 requestJson(imageMode ? '/api/screenshot/metrics' : '/api/metrics').then(data => {
   for (const key of ['accuracy', 'recall', 'f1']) byId(key).textContent = percent(data[key]);
-  byId('test-count').textContent = 'ผลประเมินโมเดลบนชุด Test ' +
-    data.split_counts.test.toLocaleString('en-US') + (imageMode ? ' ภาพ' : ' URL');
+  const count = data.split_counts.test.toLocaleString('en-US');
+  byId('metrics-summary').setAttribute('aria-label',
+    'ผลประเมินโมเดลบนชุด Test ' + count + (imageMode ? ' ภาพ' : ' URL'));
   imageSubmit.disabled = false;
 }).catch(error => {
-  byId('test-count').textContent = 'โหลดผลประเมินโมเดลไม่สำเร็จ';
+  byId('metrics-summary').setAttribute('aria-label', 'โหลดผลประเมินโมเดลไม่สำเร็จ');
   if (imageMode) showStatus(error.message || 'เปิดโมเดลภาพไม่สำเร็จ');
 });
 
